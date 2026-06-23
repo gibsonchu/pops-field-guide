@@ -7,6 +7,8 @@ import Image from "next/image";
 import { PopsRecord, StatusLabel } from "@/types/pops";
 import StatusBadge from "./StatusBadge";
 import Tag from "./Tag";
+import { getCatalogNumber } from "@/data/pops";
+import { typeStyle, catalogNumber } from "@/lib/typeTaxonomy";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -118,11 +120,19 @@ export default function MapExplorer({ records }: { records: PopsRecord[] }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-display text-base leading-snug">{p.name}</p>
+                      <span className="field-label shrink-0 text-[10px] text-ink/35">
+                        {catalogNumber(getCatalogNumber(p.slug))}
+                      </span>
                     </div>
                     <p className="mt-0.5 text-xs text-ink/60">{p.neighborhood}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={p.status} />
-                      <Tag>{p.popsType}</Tag>
+                      <span
+                        className="field-label rounded-full px-2 py-0.5 text-[10px] text-cream"
+                        style={{ backgroundColor: typeStyle(p.popsType).color }}
+                      >
+                        {typeStyle(p.popsType).code}
+                      </span>
                     </div>
                   </div>
                 </button>

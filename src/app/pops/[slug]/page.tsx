@@ -12,11 +12,13 @@ import {
   Phone,
   ExternalLink,
 } from "lucide-react";
-import { popsRecords, getPopsBySlug } from "@/data/pops";
+import { popsRecords, getPopsBySlug, getCatalogNumber } from "@/data/pops";
 import StatusBadge from "@/components/StatusBadge";
 import Tag from "@/components/Tag";
 import AmenityIcons from "@/components/AmenityIcons";
 import DesignProfileGrid from "@/components/DesignProfileGrid";
+import FieldPlate from "@/components/FieldPlate";
+import { typeStyle, catalogNumber } from "@/lib/typeTaxonomy";
 
 export function generateStaticParams() {
   return popsRecords.map((p) => ({ slug: p.slug }));
@@ -46,8 +48,20 @@ export default async function PopsDetailPage({ params }: { params: Promise<{ slu
   const pops = getPopsBySlug(slug);
   if (!pops) notFound();
 
+  const t = typeStyle(pops.popsType);
+  const num = catalogNumber(getCatalogNumber(pops.slug));
+  const sameFamily = popsRecords.filter((p) => p.popsType === pops.popsType && p.slug !== pops.slug);
+
   return (
     <article>
+      {/* Specimen header bar */}
+      <div className="field-rule flex items-center justify-between bg-cream-deep px-5 py-2 text-xs sm:px-8" style={{ borderColor: t.color }}>
+        <span className="field-label" style={{ color: t.color }}>
+          {num} · {t.label}
+        </span>
+        <span className="field-label text-ink/40">POPS Field Guide</span>
+      </div>
+
       {/* Hero */}
       <section className="relative h-[55vh] min-h-[380px] w-full">
         <Image src={pops.image} alt={pops.imageAlt} fill priority className="object-cover" />
@@ -55,9 +69,12 @@ export default async function PopsDetailPage({ params }: { params: Promise<{ slu
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-5 pb-8 sm:px-8">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <StatusBadge status={pops.status} />
-            <Tag variant="outline" className="border-cream/40 text-cream">
-              {pops.popsType}
-            </Tag>
+            <span
+              className="field-label inline-flex items-center rounded-full px-3 py-1 text-[11px] text-cream"
+              style={{ backgroundColor: t.color }}
+            >
+              {t.code} · {t.label}
+            </span>
           </div>
           <h1 className="font-display text-3xl text-cream sm:text-5xl">{pops.name}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-cream/80">
@@ -94,19 +111,25 @@ export default async function PopsDetailPage({ params }: { params: Promise<{ slu
             </div>
           </section>
 
-          {/* How to enter */}
+          {/* How to enter — field marks */}
           <section>
             <h2 className="font-display text-2xl">How to enter</h2>
+            <p className="mt-2 max-w-2xl text-sm text-ink/60">
+              Field marks — the cues that help you identify the entrance, the
+              way a guide annotates the features that identify a species.
+            </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="space-y-4 rounded-2xl border border-line bg-white p-5">
-                <Field label="Entrance description" value={pops.entranceNotes.description} />
-                <Field label="Street-facing cues" value={pops.entranceNotes.streetCues} />
-                <Field label="Lobby / floor notes" value={pops.entranceNotes.lobbyNotes} />
-                <Field
+              <ol className="space-y-4 rounded-2xl border border-line bg-white p-5">
+                <FieldMark n={1} label="Entrance" value={pops.entranceNotes.description} color={t.color} />
+                <FieldMark n={2} label="Street-facing cues" value={pops.entranceNotes.streetCues} color={t.color} />
+                <FieldMark n={3} label="Lobby / floor notes" value={pops.entranceNotes.lobbyNotes} color={t.color} />
+                <FieldMark
+                  n={4}
                   label="Looks private from outside?"
                   value={pops.entranceNotes.looksPrivate ? "Yes — look closely for the public entrance." : "No — reads clearly as public space."}
+                  color={t.color}
                 />
-              </div>
+              </ol>
               <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-cream-deep p-5 text-center">
                 <MapPin className="h-6 w-6 text-clay" />
                 <p className="text-sm font-medium text-ink/70">“Look for this” photo</p>
@@ -186,6 +209,19 @@ export default async function PopsDetailPage({ params }: { params: Promise<{ slu
               Report a problem at this POPS
             </Link>
           </section>
+
+          {/* Compare similar specimens */}
+          {sameFamily.length > 0 && (
+            <section>
+              <span className="field-label text-xs" style={{ color: t.color }}>
+                Same family · {t.label}
+              </span>
+              <h2 className="mt-1 font-display text-2xl">Compare similar spaces</h2>
+              <div className="mt-4">
+                <FieldPlate records={sameFamily} />
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Sidebar: Nearby + sources */}
@@ -232,5 +268,22 @@ function Field({ label, value, className }: { label: string; value: string; clas
       <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">{label}</p>
       <p className="mt-1 text-sm leading-relaxed text-ink/75">{value}</p>
     </div>
+  );
+}
+
+function FieldMark({ n, label, value, color }: { n: number; label: string; value: string; color: string }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        className="field-label flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] text-cream"
+        style={{ backgroundColor: color }}
+      >
+        {n}
+      </span>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">{label}</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-ink/75">{value}</p>
+      </div>
+    </li>
   );
 }

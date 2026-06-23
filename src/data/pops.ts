@@ -81,7 +81,7 @@ export const popsRecords: PopsRecord[] = [
     longitude: -73.9714,
     popsType: "Atrium",
     image:
-      "https://images.unsplash.com/photo-1466692476655-ba6c7cea75bf?q=80&w=1600&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1545241047-6083a3684587?q=80&w=1600&auto=format&fit=crop",
     imageAlt: "Lush indoor garden atrium with greenery and skylight",
     shortDescription: "A glass-roofed indoor garden you can sit inside",
     feelsLike:
@@ -573,4 +573,13 @@ export const popsRecords: PopsRecord[] = [
 
 export function getPopsBySlug(slug: string) {
   return popsRecords.find((p) => p.slug === slug);
+}
+
+// Stable specimen/catalog number — order of first appearance in this file,
+// not the order of any filtered or sorted view, so a given POPS keeps the
+// same "No. 0XX" everywhere it appears.
+const catalogIndex = new Map(popsRecords.map((p, i) => [p.slug, i]));
+
+export function getCatalogNumber(slug: string) {
+  return catalogIndex.get(slug) ?? 0;
 }

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, MapPin, Sparkles } from "lucide-react";
 import { popsRecords } from "@/data/pops";
 import PopsCard from "@/components/PopsCard";
+import FieldPlate from "@/components/FieldPlate";
+import TypeLegend from "@/components/TypeLegend";
 import { GoodForTag } from "@/types/pops";
 
 function byTag(tag: GoodForTag) {
@@ -85,6 +87,32 @@ export default function Home() {
             >
               Read the design guide <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Field Plate — full specimen sheet */}
+      <section className="border-b border-line bg-cream">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <span className="field-label text-xs text-ink/40">Plate I</span>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl">
+                The full field plate
+              </h2>
+              <p className="mt-1 text-sm text-ink/60">
+                Every cataloged space at a glance, numbered for quick reference.
+              </p>
+            </div>
+            <Link href="/map" className="text-sm font-medium text-clay hover:underline">
+              Open full map →
+            </Link>
+          </div>
+          <div className="mt-6">
+            <FieldPlate records={popsRecords} />
+          </div>
+          <div className="mt-5">
+            <TypeLegend />
           </div>
         </div>
       </section>
